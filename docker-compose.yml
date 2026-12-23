@@ -1,0 +1,21 @@
+services:
+  ownwatch:
+    build: .
+    container_name: ownwatch
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ownwatch_data:/data
+      - ./media/Movies:/data/media/Movies
+      - ./media/Series:/data/media/Series
+      - ./media/Anime:/data/media/Anime
+    environment:
+      - NODE_ENV=production
+      - OWNWATCH_DATA_DIR=/data
+      - OWNWATCH_PORT=3000
+      - MOVIEBOX_API_URL=http://moviebox-api:8000
+      - TZ=UTC
+
+volumes:
+  ownwatch_data:

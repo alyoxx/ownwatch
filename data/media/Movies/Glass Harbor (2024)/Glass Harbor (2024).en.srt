@@ -1,0 +1,11 @@
+1
+00:00:01,500 --> 00:00:05,800
+The ledger shows the trawler cleared the breakwater at midnight.
+
+2
+00:00:06,600 --> 00:00:11,200
+Funny thing about coastal fog—everyone remembers the bell, nobody remembers the boat.
+
+3
+00:00:12,500 --> 00:00:17,000
+Leave the file closed in the morning, Mr. Moreau. You'll sleep better on the mainland.

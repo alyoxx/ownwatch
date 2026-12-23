@@ -1,0 +1,11 @@
+1
+00:00:00,800 --> 00:00:04,900
+Telemetry lost on ground station pass forty-two. Switching to inertial hold.
+
+2
+00:00:05,800 --> 00:00:10,400
+Our apogee dropped three kilometers in the last orbit. That isn't atmospheric drag.
+
+3
+00:00:11,200 --> 00:00:15,600
+Open the aft truss camera. Someone fired a cold-gas thruster from manual mode.

@@ -1,0 +1,140 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #08090c;
+  --color-surface: #11131a;
+  --color-surface-raised: #171a23;
+  --color-surface-glass: rgba(14, 16, 22, 0.72);
+  --color-hairline: rgba(255, 255, 255, 0.09);
+  --color-hairline-strong: rgba(255, 255, 255, 0.16);
+  --color-ink: #f5f6f8;
+  --color-ink-muted: #98a0ae;
+  --color-ink-subtle: #697282;
+  --color-accent: #4f8df9;
+  --color-accent-hover: #6aa0fb;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: var(--color-canvas);
+    letter-spacing: 0.008em;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.squircle-sm {
+  border-radius: 10px;
+}
+
+.squircle {
+  border-radius: 14px;
+}
+
+.squircle-lg {
+  border-radius: 20px;
+}
+
+.glass-surface {
+  background: linear-gradient(180deg, rgba(20, 23, 32, 0.80) 0%, rgba(12, 14, 20, 0.82) 100%);
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+}
+
+.glass-control {
+  background: linear-gradient(180deg, rgba(36, 40, 54, 0.65) 0%, rgba(20, 23, 32, 0.72) 100%);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+}
+
+.ow-card-surface {
+  background: linear-gradient(180deg, rgba(20, 23, 32, 0.92) 0%, rgba(15, 17, 24, 0.94) 100%);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+}
+
+.ambient-backdrop {
+  position: relative;
+}
+
+.ambient-backdrop::before {
+  content: "";
+  position: fixed;
+  inset: -15% -10% auto -10%;
+  height: 55vh;
+  background: radial-gradient(60% 70% at 50% 10%, rgba(79, 141, 249, 0.10), transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ease-apple {
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom range scrubber for the HTML5 cinema player */
+input[type="range"].ow-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].ow-scrubber::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+}
+
+input[type="range"].ow-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].ow-scrubber:hover::-webkit-slider-thumb {
+  transform: scale(1.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

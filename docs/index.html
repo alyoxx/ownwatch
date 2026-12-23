@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OwnWatch — Self-Hosted Cinema Server</title>
+    <meta name="description" content="One-command self-hosted media server built on Node.js 22, SQLite WAL/FTS5, FFmpeg transcoding, automatic MovieBox-API discovery, and an Apple-inspired cinema interface." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #08090c;
+        --surface: #11131a;
+        --surface-2: #161923;
+        --line: rgba(255, 255, 255, 0.09);
+        --line-strong: rgba(255, 255, 255, 0.16);
+        --ink: #f5f6f8;
+        --muted: #98a0ae;
+        --subtle: #697282;
+        --accent: #4f8df9;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html { scroll-behavior: smooth; color-scheme: dark; }
+      body {
+        background: radial-gradient(65% 45% at 50% 0%, rgba(79, 141, 249, 0.12), transparent 70%), var(--bg);
+        color: var(--ink);
+        font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1, h2, h3 { font-family: "Manrope", sans-serif; text-wrap: balance; }
+      a { color: inherit; text-decoration: none; }
+      .mono { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        backdrop-filter: blur(26px) saturate(160%);
+        background: rgba(10, 12, 17, 0.72);
+        border-bottom: 1px solid var(--line);
+      }
+      .nav-inner {
+        max-width: 1180px;
+        margin: 0 auto;
+        height: 64px;
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+      }
+      .brand { font-family: "Manrope", sans-serif; font-weight: 700; font-size: 17px; letter-spacing: -0.02em; white-space: nowrap; }
+      nav { display: flex; gap: 24px; font-size: 14px; color: var(--muted); }
+      nav a:hover { color: var(--ink); }
+      .btn-primary {
+        background: var(--ink);
+        color: #08090c;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 9px 18px;
+        border-radius: 10px;
+        white-space: nowrap;
+        transition: opacity 160ms ease;
+      }
+      .btn-primary:hover { opacity: 0.9; }
+
+      main { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+      .hero {
+        padding: 88px 0 72px;
+        max-width: 780px;
+      }
+      .hero h1 {
+        font-size: clamp(2.5rem, 5vw, 4.25rem);
+        line-height: 1.04;
+        letter-spacing: -0.03em;
+        font-weight: 700;
+      }
+      .hero p {
+        margin-top: 20px;
+        font-size: 17px;
+        color: var(--muted);
+        max-width: 60ch;
+      }
+
+      /* One-command Installer Box */
+      .installer {
+        margin-top: 40px;
+        background: linear-gradient(180deg, rgba(22, 25, 35, 0.92), rgba(14, 16, 22, 0.96));
+        border: 1px solid var(--line-strong);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 24px 60px rgba(0,0,0,0.45);
+      }
+      .tabs {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      .tab-group { display: flex; gap: 6px; }
+      .tab-btn {
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        padding: 6px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .tab-btn.active { background: rgba(255,255,255,0.12); color: var(--ink); }
+      .copy-btn {
+        background: rgba(255,255,255,0.08);
+        border: 1px solid var(--line);
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 6px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .copy-btn:hover { background: rgba(255,255,255,0.14); }
+      .cmd-line {
+        padding: 20px 22px;
+        font-size: 13px;
+        color: #dbe4f4;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+      .installer-note {
+        padding: 0 22px 16px;
+        font-size: 12px;
+        color: var(--subtle);
+      }
+
+      section.block { padding: 72px 0; border-top: 1px solid var(--line); }
+      .section-title { font-size: clamp(1.75rem, 3vw, 2.25rem); letter-spacing: -0.02em; }
+      .section-sub { margin-top: 8px; color: var(--muted); font-size: 15px; max-width: 60ch; }
+
+      .grid-3 {
+        margin-top: 40px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 20px;
+      }
+      .card {
+        background: linear-gradient(180deg, rgba(20, 23, 32, 0.9), rgba(14, 16, 22, 0.95));
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+      }
+      .card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+      .card p { font-size: 14px; color: var(--muted); }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 32px;
+        font-size: 13px;
+      }
+      th, td {
+        text-align: left;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      th { color: var(--muted); font-weight: 500; }
+      td.code { font-family: "JetBrains Mono", monospace; font-size: 12px; color: #dbe4f4; }
+
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 36px 24px;
+        text-align: center;
+        color: var(--subtle);
+        font-size: 13px;
+      }
+
+      @media (max-width: 680px) {
+        nav { display: none; }
+        .hero { padding: 56px 0 48px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="nav-inner">
+        <a href="#top" class="brand">OwnWatch</a>
+        <nav>
+          <a href="#install">Install</a>
+          <a href="#capabilities">Capabilities</a>
+          <a href="#background">Background Service</a>
+          <a href="#layout">Folder Layout</a>
+        </nav>
+        <a href="https://github.com/ownwatch/ownwatch" class="btn-primary">GitHub Repository</a>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <h1>One command for your entire cinema server.</h1>
+        <p>
+          OwnWatch installs Node.js 22, FFmpeg, uv, and MovieBox-API automatically, starts in the background, and serves your local library through a fast, minimalist glass interface with instant search and on-the-fly subtitles.
+        </p>
+
+        <div class="installer" id="install">
+          <div class="tabs">
+            <div class="tab-group" role="tablist">
+              <button class="tab-btn active" data-os="unix" type="button">Linux / macOS</button>
+              <button class="tab-btn" data-os="windows" type="button">Windows (PowerShell)</button>
+              <button class="tab-btn" data-os="docker" type="button">Docker Compose</button>
+            </div>
+            <button class="copy-btn" id="copyBtn" type="button">Copy</button>
+          </div>
+          <div class="cmd-line mono" id="cmdText">curl -fsSL https://raw.githubusercontent.com/ownwatch/ownwatch/main/install.sh | sh</div>
+          <div class="installer-note" id="cmdNote">
+            Automatically installs Node.js 22, FFmpeg, Python, uv, and moviebox-api, then starts OwnWatch via systemd (Linux) or launchd (macOS).
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="capabilities">
+        <h2 class="section-title">Everything wired automatically</h2>
+        <p class="section-sub">Zero manual config files, zero dashboard toggles required to connect discovery or transcoding.</p>
+
+        <div class="grid-3">
+          <div class="card">
+            <h3>Direct Play &amp; FFmpeg Transcode</h3>
+            <p>Stream native MP4/WebM via HTTP Range requests, or switch to live FFmpeg fragmented MP4 transcoding (480p / 720p / 1080p) right inside the player.</p>
+          </div>
+          <div class="card">
+            <h3>Automatic MovieBox-API Sidecar</h3>
+            <p>Pre-enabled by default. Detects local MovieBox-API instances automatically and falls back cleanly to zero-config TVmaze and SQLite cache whenever offline.</p>
+          </div>
+          <div class="card">
+            <h3>SQLite WAL + FTS5 Search</h3>
+            <p>Built on Node.js 22's native SQLite engine with instant BM25 full-text search (Ctrl/Cmd + K), watch-progress sync, and audit logs.</p>
+          </div>
+          <div class="card">
+            <h3>In-Memory SRT → WebVTT</h3>
+            <p>Converts sibling .srt subtitle files directly in memory during playback—no clutter or temporary subtitle files written to disk.</p>
+          </div>
+          <div class="card">
+            <h3>Cross-Platform Safe Staging</h3>
+            <p>Downloads stage to .part files and move atomically across drives with Windows reserved-name protection and path-traversal guards.</p>
+          </div>
+          <div class="card">
+            <h3>RBAC &amp; Live WebSockets</h3>
+            <p>Admin, Member, and Guest roles, per-library permissions, concurrent stream caps, session revocation, and real-time scan/download progress.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="background">
+        <h2 class="section-title">Runs quietly in the background</h2>
+        <p class="section-sub">The one-command installer registers OwnWatch automatically so it stays online across reboots.</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Platform</th>
+              <th>Service Manager</th>
+              <th>Manage Command</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Linux</td>
+              <td>systemd (user unit)</td>
+              <td class="code">systemctl --user status ownwatch</td>
+            </tr>
+            <tr>
+              <td>macOS</td>
+              <td>launchd LaunchAgent</td>
+              <td class="code">launchctl list | grep ownwatch</td>
+            </tr>
+            <tr>
+              <td>Windows</td>
+              <td>Scheduled Task (hidden)</td>
+              <td class="code">Start-ScheduledTask -TaskName OwnWatch</td>
+            </tr>
+            <tr>
+              <td>Docker</td>
+              <td>Compose restart policy</td>
+              <td class="code">docker compose up -d --build</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="block" id="layout">
+        <h2 class="section-title">Clean folder layout</h2>
+        <p class="section-sub">Your filesystem remains the source of truth alongside local metadata.json and .srt files.</p>
+
+        <div class="card mono" style="margin-top: 28px; font-size: 13px; color: #dbe4f4; white-space: pre; overflow-x: auto;">media/
+  Movies/
+    Meridian (2026)/
+      Meridian (2026).mp4
+      Meridian (2026).en.srt
+      metadata.json
+  Series/
+    Northline/
+      Season 01/
+        Northline - S01E01.mkv
+        Northline - S01E01.en.srt
+  Anime/
+    Silent Grove/
+      Season 01/
+        Silent Grove - S01E01.mkv</div>
+      </section>
+    </main>
+
+    <footer>
+      OwnWatch — Local-first self-hosted cinema server · Built with Node.js 22, SQLite WAL/FTS5, FFmpeg &amp; React
+    </footer>
+
+    <script>
+      const commands = {
+        unix: {
+          cmd: "curl -fsSL https://raw.githubusercontent.com/ownwatch/ownwatch/main/install.sh | sh",
+          note: "Automatically installs Node.js 22, FFmpeg, Python, uv, and moviebox-api, then starts OwnWatch via systemd (Linux) or launchd (macOS)."
+        },
+        windows: {
+          cmd: "irm https://raw.githubusercontent.com/ownwatch/ownwatch/main/install.ps1 | iex",
+          note: "Automatically installs Git, Node.js LTS, FFmpeg, Python 3.12, uv, and moviebox-api via winget, then registers a hidden background Scheduled Task."
+        },
+        docker: {
+          cmd: "docker compose up -d --build",
+          note: "Builds the Node.js 22 + FFmpeg container image with persistent /data storage and automatic MovieBox-API wiring on port 3000."
+        }
+      };
+
+      const cmdText = document.getElementById("cmdText");
+      const cmdNote = document.getElementById("cmdNote");
+      const copyBtn = document.getElementById("copyBtn");
+      let current = commands.unix.cmd;
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const os = btn.getAttribute("data-os");
+          current = commands[os].cmd;
+          cmdText.textContent = current;
+          cmdNote.textContent = commands[os].note;
+          copyBtn.textContent = "Copy";
+        });
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(current);
+          copyBtn.textContent = "Copied";
+          setTimeout(() => { copyBtn.textContent = "Copy"; }, 1800);
+        } catch {
+          copyBtn.textContent = "Select & Copy";
+        }
+      });
+    </script>
+  </body>
+</html>

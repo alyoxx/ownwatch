@@ -1,0 +1,82 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install && npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: dist
+
+  release-binaries:
+    needs: build-web
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { goos: windows, goarch: amd64, ext: .zip }
+          - { goos: windows, goarch: arm64, ext: .zip }
+          - { goos: linux, goarch: amd64, ext: .tar.gz }
+          - { goos: linux, goarch: arm64, ext: .tar.gz }
+          - { goos: darwin, goarch: amd64, ext: .tar.gz }
+          - { goos: darwin, goarch: arm64, ext: .tar.gz }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: cmd/ownwatch/dist
+      - name: Build static binary
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: "0"
+        run: |
+          BIN="ownwatch"
+          [ "$GOOS" = "windows" ] && BIN="ownwatch.exe"
+          mkdir -p out
+          go build -trimpath -ldflags="-s -w" -o "out/${BIN}" ./cmd/ownwatch
+          if [ "${{ matrix.ext }}" = ".zip" ]; then
+            zip -j "out/ownwatch_${GOOS}_${GOARCH}.zip" "out/${BIN}"
+          else
+            tar -czf "out/ownwatch_${GOOS}_${GOARCH}.tar.gz" -C out "${BIN}"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: out/ownwatch_*
+
+  publish-release:
+    needs: release-binaries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: pkg-*
+          merge-multiple: true
+      - name: Generate SHA256 checksums
+        run: |
+          cd artifacts
+          sha256sum ownwatch_* > checksums.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*

@@ -1,0 +1,19 @@
+1
+00:00:01,000 --> 00:00:05,200
+Tide station four reporting steady swell at two point eight meters.
+
+2
+00:00:06,000 --> 00:00:10,500
+Wait—look at the low-frequency hydrophone trace on channel three.
+
+3
+00:00:11,400 --> 00:00:16,200
+That isn't drift ice. It repeats every nineteen seconds, exact to the millisecond.
+
+4
+00:00:17,000 --> 00:00:22,400
+Keep the recorder running. Do not patch this through to Reykjavik yet.
+
+5
+00:00:23,500 --> 00:00:28,000
+If the shelf is answering back, we only get one first night here.

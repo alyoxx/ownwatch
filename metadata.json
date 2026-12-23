@@ -1,0 +1,6 @@
+{
+  "name": "OwnWatch",
+  "description": "Minimalist, local-first self-hosted media server with Direct Play Range streaming, in-memory SRT-to-VTT subtitles, SQLite WAL and FTS5 indexing, metadata enrichment, RBAC administration, and a downloadable Go release architecture.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

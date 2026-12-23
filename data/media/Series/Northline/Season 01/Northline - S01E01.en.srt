@@ -1,0 +1,11 @@
+1
+00:00:01,000 --> 00:00:04,800
+Next stop: Narvik Viaduct. Expected delay forty-five minutes.
+
+2
+00:00:05,700 --> 00:00:10,200
+We haven't held a train on this bridge since the winter of twenty-thirteen.
+
+3
+00:00:11,000 --> 00:00:15,500
+Check the manifest again. Car four should be completely empty.
