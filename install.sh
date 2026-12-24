@@ -97,7 +97,7 @@ fi
 echo "==> Installing Node dependencies and building UI..."
 (
   cd "$APP_DIR"
-  npm install
+  npm install || npm install --legacy-peer-deps
   npm run build
 )
 

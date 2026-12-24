@@ -78,6 +78,7 @@ Write-Host "==> Installing Node dependencies and building UI..."
 Push-Location $appDir
 try {
   npm install
+  if ($LASTEXITCODE -ne 0) { npm install --legacy-peer-deps }
   npm run build
 } finally {
   Pop-Location
