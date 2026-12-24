@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ownwatch/ownwatch/internal/db"
+	"github.com/alyoxx/ownwatch/internal/db"
 )
 
 var (

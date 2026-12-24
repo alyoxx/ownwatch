@@ -1,4 +1,4 @@
-module github.com/ownwatch/ownwatch
+module github.com/alyoxx/ownwatch
 
 go 1.23
 

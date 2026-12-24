@@ -15,11 +15,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ownwatch/ownwatch/internal/api"
-	"github.com/ownwatch/ownwatch/internal/db"
-	"github.com/ownwatch/ownwatch/internal/downloader"
-	"github.com/ownwatch/ownwatch/internal/ingest"
-	"github.com/ownwatch/ownwatch/internal/metadata"
+	"github.com/alyoxx/ownwatch/internal/api"
+	"github.com/alyoxx/ownwatch/internal/db"
+	"github.com/alyoxx/ownwatch/internal/downloader"
+	"github.com/alyoxx/ownwatch/internal/ingest"
+	"github.com/alyoxx/ownwatch/internal/metadata"
 )
 
 //go:embed all:dist

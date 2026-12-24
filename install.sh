@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 set -eu
 
-REPO_URL="${OWNWATCH_REPO_URL:-https://github.com/ownwatch/ownwatch.git}"
+REPO_URL="${OWNWATCH_REPO_URL:-https://github.com/alyoxx/ownwatch.git}"
 INSTALL_ROOT="${OWNWATCH_HOME:-$HOME/.ownwatch}"
 APP_DIR="${INSTALL_ROOT}/app"
 DATA_DIR="${OWNWATCH_DATA_DIR:-$INSTALL_ROOT/data}"
@@ -57,21 +57,41 @@ if ! command -v uv >/dev/null 2>&1; then
   export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 fi
 if command -v uv >/dev/null 2>&1; then
-  echo "==> Installing moviebox-api[cli]..."
-  uv tool install 'moviebox-api[cli]' || uv tool upgrade 'moviebox-api[cli]' || true
+  echo "==> Installing moviebox-api..."
+  if ! uv tool install --python 3.14 'moviebox-api[cli]' 2>/dev/null; then
+    echo "    Python 3.14 unavailable; installing moviebox-api (compatible with Python 3.13)..."
+    uv tool install moviebox-api || uv tool upgrade moviebox-api || true
+  fi
 elif command -v pip3 >/dev/null 2>&1; then
-  echo "==> Installing moviebox-api[cli] via pip3..."
-  pip3 install --user 'moviebox-api[cli]' || true
+  echo "==> Installing moviebox-api via pip3..."
+  pip3 install --user moviebox-api || true
 fi
 
-# 5. Fetch & build OwnWatch
+# 5. Fetch & build OwnWatch (supports running inside local folder OR cloning a public GitHub repo)
+if [ "${1:-}" != "" ]; then
+  REPO_URL="$1"
+fi
+
 mkdir -p "$INSTALL_ROOT" "$DATA_DIR"
-if [ -d "$APP_DIR/.git" ]; then
+SCRIPT_DIR="$(pwd)"
+if [ -f "${SCRIPT_DIR}/server.ts" ] && [ -f "${SCRIPT_DIR}/package.json" ]; then
+  echo "==> Using local OwnWatch directory (${SCRIPT_DIR})..."
+  APP_DIR="$SCRIPT_DIR"
+elif [ -d "$APP_DIR/.git" ]; then
   echo "==> Updating OwnWatch..."
-  git -C "$APP_DIR" pull --ff-only
+  GIT_TERMINAL_PROMPT=0 git -C "$APP_DIR" pull --ff-only
 else
-  echo "==> Cloning OwnWatch..."
-  git clone --depth 1 "$REPO_URL" "$APP_DIR"
+  echo "==> Cloning OwnWatch from ${REPO_URL}..."
+  if ! GIT_TERMINAL_PROMPT=0 git clone --depth 1 "$REPO_URL" "$APP_DIR"; then
+    echo ""
+    echo "Error: Could not clone ${REPO_URL} (repository is private, missing, or placeholder)." >&2
+    echo "Fix one of these:" >&2
+    echo "  1) Push this project to a PUBLIC GitHub repo, then run:" >&2
+    echo "     curl -fsSL https://raw.githubusercontent.com/<USER>/<REPO>/main/install.sh | OWNWATCH_REPO_URL=https://github.com/<USER>/<REPO>.git sh" >&2
+    echo "  2) Or run locally inside the downloaded project folder:" >&2
+    echo "     sh install.sh" >&2
+    exit 1
+  fi
 fi
 
 echo "==> Installing Node dependencies and building UI..."

@@ -198,7 +198,7 @@
           <a href="#background">Background Service</a>
           <a href="#layout">Folder Layout</a>
         </nav>
-        <a href="https://github.com/ownwatch/ownwatch" class="btn-primary">GitHub Repository</a>
+        <a href="https://github.com/alyoxx/ownwatch" class="btn-primary">GitHub Repository</a>
       </div>
     </header>
 
@@ -218,7 +218,7 @@
             </div>
             <button class="copy-btn" id="copyBtn" type="button">Copy</button>
           </div>
-          <div class="cmd-line mono" id="cmdText">curl -fsSL https://raw.githubusercontent.com/ownwatch/ownwatch/main/install.sh | sh</div>
+          <div class="cmd-line mono" id="cmdText">curl -fsSL https://raw.githubusercontent.com/alyoxx/ownwatch/main/install.sh | sh</div>
           <div class="installer-note" id="cmdNote">
             Automatically installs Node.js 22, FFmpeg, Python, uv, and moviebox-api, then starts OwnWatch via systemd (Linux) or launchd (macOS).
           </div>
@@ -323,11 +323,11 @@
     <script>
       const commands = {
         unix: {
-          cmd: "curl -fsSL https://raw.githubusercontent.com/ownwatch/ownwatch/main/install.sh | sh",
+          cmd: "curl -fsSL https://raw.githubusercontent.com/alyoxx/ownwatch/main/install.sh | sh",
           note: "Automatically installs Node.js 22, FFmpeg, Python, uv, and moviebox-api, then starts OwnWatch via systemd (Linux) or launchd (macOS)."
         },
         windows: {
-          cmd: "irm https://raw.githubusercontent.com/ownwatch/ownwatch/main/install.ps1 | iex",
+          cmd: "irm https://raw.githubusercontent.com/alyoxx/ownwatch/main/install.ps1 | iex",
           note: "Automatically installs Git, Node.js LTS, FFmpeg, Python 3.12, uv, and moviebox-api via winget, then registers a hidden background Scheduled Task."
         },
         docker: {

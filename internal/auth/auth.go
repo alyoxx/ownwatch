@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ownwatch/ownwatch/internal/db"
+	"github.com/alyoxx/ownwatch/internal/db"
 	"golang.org/x/crypto/argon2"
 )
 

@@ -73,7 +73,7 @@ async function fetchJsonWithTimeout(url: string, timeoutMs = 4500, allowPrivateL
     const res = await fetch(check.url.toString(), {
       signal: controller.signal,
       headers: {
-        'User-Agent': 'OwnWatch/0.3 (+https://github.com/ownwatch/ownwatch)',
+        'User-Agent': 'OwnWatch/0.3 (+https://github.com/alyoxx/ownwatch)',
         Accept: 'application/json',
       },
     });

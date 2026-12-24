@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ownwatch/ownwatch/internal/db"
+	"github.com/alyoxx/ownwatch/internal/db"
 )
 
 var htmlTagRe = regexp.MustCompile(`<[^>]+>`)
@@ -109,7 +109,7 @@ func (c *Chain) fetchTVmaze(ctx context.Context, title string) (string, float64,
 	if err != nil {
 		return "", 0, false
 	}
-	req.Header.Set("User-Agent", "OwnWatch/0.3 (+https://github.com/ownwatch/ownwatch)")
+	req.Header.Set("User-Agent", "OwnWatch/0.3 (+https://github.com/alyoxx/ownwatch)")
 
 	resp, err := c.client.Do(req)
 	if err != nil || resp.StatusCode != http.StatusOK {

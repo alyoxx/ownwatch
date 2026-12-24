@@ -1,7 +1,7 @@
 # OwnWatch One-Command Windows Installer (Node.js + FFmpeg + MovieBox-API + Background Task)
-# Usage: irm https://raw.githubusercontent.com/ownwatch/ownwatch/main/install.ps1 | iex
+# Usage: irm https://raw.githubusercontent.com/alyoxx/ownwatch/main/install.ps1 | iex
 param(
-  [string]$RepoUrl = "https://github.com/ownwatch/ownwatch.git",
+  [string]$RepoUrl = "https://github.com/alyoxx/ownwatch.git",
   [string]$InstallRoot = "$env:LOCALAPPDATA\OwnWatch",
   [int]$Port = 3000
 )
@@ -38,14 +38,18 @@ Ensure-WingetPackage -CommandName "uv"     -PackageId "astral-sh.uv"      -Displ
 
 Refresh-SessionPath
 
-# Install moviebox-api automatically (zero manual configuration required)
+# Install moviebox-api automatically (Python 3.14 for [cli], graceful fallback for Python 3.12/3.13)
 if (Get-Command uv -ErrorAction SilentlyContinue) {
-  Write-Host "==> Installing moviebox-api[cli] via uv..."
-  uv tool install "moviebox-api[cli]" 2>$null
-  if ($LASTEXITCODE -ne 0) { uv tool upgrade "moviebox-api[cli]" 2>$null }
+  Write-Host "==> Installing moviebox-api via uv..."
+  uv tool install --python 3.14 "moviebox-api[cli]" 2>$null
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host "    Falling back to moviebox-api (no [cli] extra)..."
+    uv tool install "moviebox-api" 2>$null
+    if ($LASTEXITCODE -ne 0) { uv tool upgrade "moviebox-api" 2>$null }
+  }
 } elseif (Get-Command pip -ErrorAction SilentlyContinue) {
-  Write-Host "==> Installing moviebox-api[cli] via pip..."
-  pip install --user "moviebox-api[cli]"
+  Write-Host "==> Installing moviebox-api via pip..."
+  pip install --user "moviebox-api"
 }
 
 $appDir = Join-Path $InstallRoot "app"
@@ -53,12 +57,21 @@ $dataDir = Join-Path $InstallRoot "data"
 New-Item -ItemType Directory -Path $InstallRoot -Force | Out-Null
 New-Item -ItemType Directory -Path $dataDir -Force | Out-Null
 
-if (Test-Path (Join-Path $appDir ".git")) {
+$currentDir = (Get-Location).Path
+if ((Test-Path (Join-Path $currentDir "server.ts")) -and (Test-Path (Join-Path $currentDir "package.json"))) {
+  Write-Host "==> Using local OwnWatch directory ($currentDir)..."
+  $appDir = $currentDir
+} elseif (Test-Path (Join-Path $appDir ".git")) {
   Write-Host "==> Updating OwnWatch..."
+  $env:GIT_TERMINAL_PROMPT = "0"
   git -C $appDir pull --ff-only
 } else {
-  Write-Host "==> Cloning OwnWatch..."
+  Write-Host "==> Cloning OwnWatch from $RepoUrl..."
+  $env:GIT_TERMINAL_PROMPT = "0"
   git clone --depth 1 $RepoUrl $appDir
+  if ($LASTEXITCODE -ne 0) {
+    throw "Could not clone $RepoUrl. Pass your public GitHub repo URL via -RepoUrl 'https://github.com/<USER>/<REPO>.git' or run .\install.ps1 from inside the project folder."
+  }
 }
 
 Write-Host "==> Installing Node dependencies and building UI..."

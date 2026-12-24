@@ -13,12 +13,12 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/gorilla/websocket"
-	"github.com/ownwatch/ownwatch/internal/auth"
-	"github.com/ownwatch/ownwatch/internal/db"
-	"github.com/ownwatch/ownwatch/internal/downloader"
-	"github.com/ownwatch/ownwatch/internal/ingest"
-	"github.com/ownwatch/ownwatch/internal/metadata"
-	"github.com/ownwatch/ownwatch/internal/stream"
+	"github.com/alyoxx/ownwatch/internal/auth"
+	"github.com/alyoxx/ownwatch/internal/db"
+	"github.com/alyoxx/ownwatch/internal/downloader"
+	"github.com/alyoxx/ownwatch/internal/ingest"
+	"github.com/alyoxx/ownwatch/internal/metadata"
+	"github.com/alyoxx/ownwatch/internal/stream"
 )
 
 type Deps struct {

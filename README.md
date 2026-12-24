@@ -6,13 +6,13 @@ Modern, local-first, self-hosted media server running on **Node.js 22**, **SQLit
 
 ### Linux / macOS
 ```sh
-curl -fsSL https://raw.githubusercontent.com/ownwatch/ownwatch/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/alyoxx/ownwatch/main/install.sh | sh
 ```
 Automatically installs **Git**, **Node.js 22**, **FFmpeg**, **Python 3**, **uv**, and **`moviebox-api[cli]`**, builds the UI, and starts OwnWatch in the background using **systemd** (Linux) or **launchd** (macOS).
 
 ### Windows (PowerShell)
 ```powershell
-irm https://raw.githubusercontent.com/ownwatch/ownwatch/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/alyoxx/ownwatch/main/install.ps1 | iex
 ```
 Automatically installs **Git**, **Node.js LTS**, **FFmpeg**, **Python 3.12**, **uv**, and **`moviebox-api[cli]`** via **winget**, builds the UI, and registers a hidden background **Scheduled Task (`OwnWatch`)**.
 
