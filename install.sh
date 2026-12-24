@@ -101,11 +101,12 @@ echo "==> Installing Node dependencies and building UI..."
   npm run build
 )
 
-# 6. Configure Background Service (systemd on Linux, launchd on macOS, nohup fallback)
+# 6. Configure Background Service (systemd when D-Bus active, launchd on macOS, nohup daemon for Colab/Docker/headless)
 NODE_BIN="$(command -v node)"
 OS_NAME="$(uname -s)"
+STARTED_WITH_SYSTEMD=0
 
-if [ "$OS_NAME" = "Linux" ] && command -v systemctl >/dev/null 2>&1; then
+if [ "$OS_NAME" = "Linux" ] && command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
   UNIT_DIR="$HOME/.config/systemd/user"
   mkdir -p "$UNIT_DIR"
   cat > "$UNIT_DIR/ownwatch.service" <<EOF
@@ -127,10 +128,13 @@ RestartSec=3
 [Install]
 WantedBy=default.target
 EOF
-  systemctl --user daemon-reload
-  systemctl --user enable --now ownwatch.service
-  echo "==> Running in background via systemd user service (ownwatch.service)."
-elif [ "$OS_NAME" = "Darwin" ]; then
+  if systemctl --user daemon-reload && systemctl --user enable --now ownwatch.service; then
+    STARTED_WITH_SYSTEMD=1
+    echo "==> Running in background via systemd user service (ownwatch.service)."
+  fi
+fi
+
+if [ "$STARTED_WITH_SYSTEMD" -eq 0 ] && [ "$OS_NAME" = "Darwin" ]; then
   PLIST="$HOME/Library/LaunchAgents/io.ownwatch.server.plist"
   mkdir -p "$(dirname "$PLIST")"
   cat > "$PLIST" <<EOF
@@ -161,10 +165,36 @@ EOF
   launchctl unload "$PLIST" >/dev/null 2>&1 || true
   launchctl load -w "$PLIST"
   echo "==> Running in background via launchd (io.ownwatch.server)."
-else
-  nohup env NODE_ENV=production OWNWATCH_DATA_DIR="$DATA_DIR" OWNWATCH_PORT="$PORT" "$NODE_BIN" "$APP_DIR/server.ts" > "$DATA_DIR/ownwatch.log" 2>&1 &
-  echo "==> Started in background (log: ${DATA_DIR}/ownwatch.log)."
+elif [ "$STARTED_WITH_SYSTEMD" -eq 0 ]; then
+  # Stop previous background instance if present
+  if [ -f "${DATA_DIR}/ownwatch.pid" ]; then
+    OLD_PID="$(cat "${DATA_DIR}/ownwatch.pid" 2>/dev/null || true)"
+    if [ -n "$OLD_PID" ] && kill -0 "$OLD_PID" 2>/dev/null; then
+      kill "$OLD_PID" 2>/dev/null || true
+      sleep 1
+    fi
+  fi
+  (
+    cd "$APP_DIR"
+    nohup env NODE_ENV=production OWNWATCH_DATA_DIR="$DATA_DIR" OWNWATCH_PORT="$PORT" "$NODE_BIN" "$APP_DIR/server.ts" > "$DATA_DIR/ownwatch.log" 2>&1 < /dev/null &
+    echo $! > "${DATA_DIR}/ownwatch.pid"
+  )
+  echo "==> No systemd bus detected (container/Colab); started in background (PID: $(cat "${DATA_DIR}/ownwatch.pid"), log: ${DATA_DIR}/ownwatch.log)."
 fi
 
-echo ""
-echo "OwnWatch is ready at: http://localhost:${PORT}"
+# Verify HTTP health briefly
+sleep 2
+if curl -fsS "http://127.0.0.1:${PORT}/api/status" >/dev/null 2>&1; then
+  echo ""
+  echo "OwnWatch is LIVE at: http://localhost:${PORT}"
+else
+  echo ""
+  echo "OwnWatch started on port ${PORT} (still initializing or check log: ${DATA_DIR}/ownwatch.log)."
+fi
+
+if [ -n "${COLAB_RELEASE_TAG:-}" ] || [ -d /content ]; then
+  echo ""
+  echo "Google Colab tip — open OwnWatch in your browser by running in a Python cell:"
+  echo "  from google.colab.output import eval_js"
+  echo "  print(eval_js('google.colab.kernel.proxyPort(${PORT})'))"
+fi
